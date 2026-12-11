@@ -1,0 +1,129 @@
+"use client";
+
+import React, { useMemo } from "react";
+import { KeyItem } from "@/types/key";
+
+export interface KeyLabelSingleViewProps {
+  keyItem: KeyItem;
+  faepaLogoSrc?: string;
+  className?: string;
+}
+
+function formatKeyNumber(keyItem: KeyItem): string {
+  const raw = (keyItem.key_number || "").trim();
+  if (!raw) return keyItem.identifier_code;
+  const digitsOnly = raw.replace(/\D+/g, "");
+  if (digitsOnly) {
+    return `Nº ${digitsOnly.padStart(3, "0")}`;
+  }
+  return `Nº ${raw.toUpperCase()}`;
+}
+
+function QrCodeBox({
+  src,
+  altText,
+}: {
+  src: string;
+  altText: string;
+}) {
+  const isImageSrc =
+    src.startsWith("data:image/") ||
+    src.startsWith("http://") ||
+    src.startsWith("https://") ||
+    src.startsWith("/");
+
+  return (
+    <div className="w-12 h-12 shrink-0 flex items-center justify-center bg-white p-0.5">
+      {isImageSrc ? (
+        <img
+          src={src}
+          alt={altText}
+          className="w-full h-full object-contain block bg-white"
+        />
+      ) : (
+        <div className="w-full h-full bg-white" />
+      )}
+    </div>
+  );
+}
+
+function LabelTextBlock({ keyItem }: { keyItem: KeyItem }) {
+  return (
+    <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center leading-tight text-slate-950">
+      <div className="font-sans font-extrabold text-sm break-words w-full">
+        {keyItem.room_name}
+      </div>
+      <div className="font-sans font-semibold text-xs break-words w-full">
+        {keyItem.block_name || "Bloco não inf."}
+      </div>
+      <div className="font-sans font-bold text-xs break-words w-full">
+        {keyItem.floor_name || "Geral / Único"}
+      </div>
+    </div>
+  );
+}
+
+export function KeyLabelSingleView({
+  keyItem,
+  className = "",
+}: KeyLabelSingleViewProps) {
+  const formattedNumber = formatKeyNumber(keyItem);
+  const qrImageSrc = useMemo(
+    () => (keyItem.qr_code || "").trim(),
+    [keyItem.qr_code]
+  );
+
+  return (
+    <div
+      className={`key-label-single flex items-stretch w-full bg-white text-slate-950 border border-slate-200 overflow-hidden select-none ${className}`}
+      style={{ boxShadow: "none" }}
+    >
+      {/* LADO ESQUERDO: Nº vertical -> Textos -> QR Code */}
+      <div className="w-[49.5%] shrink-0 flex items-center justify-between px-3 py-3 gap-2 min-w-0 bg-white">
+        <div className="w-5 shrink-0 flex items-center justify-center">
+          <span
+            className="font-sans font-black text-xs leading-none tracking-tight whitespace-nowrap text-slate-950"
+            style={{
+              writingMode: "vertical-rl",
+              transform: "rotate(180deg)",
+            }}
+          >
+            {formattedNumber}
+          </span>
+        </div>
+
+        <LabelTextBlock keyItem={keyItem} />
+
+        <QrCodeBox
+          src={qrImageSrc}
+          altText={`QR Code ${keyItem.identifier_code}`}
+        />
+      </div>
+
+      {/* DIVISÓRIA CENTRAL */}
+      <div className="w-0.5 shrink-0 bg-slate-950 self-stretch" />
+
+      {/* LADO DIREITO: QR Code -> Textos -> Nº vertical */}
+      <div className="w-[49.5%] shrink-0 flex items-center justify-between px-3 py-3 gap-2 min-w-0 bg-white">
+        <QrCodeBox
+          src={qrImageSrc}
+          altText={`QR Code ${keyItem.identifier_code}`}
+        />
+
+        <LabelTextBlock keyItem={keyItem} />
+
+        <div className="w-5 shrink-0 flex items-center justify-center">
+          <span
+            className="font-sans font-black text-xs leading-none tracking-tight whitespace-nowrap text-slate-950"
+            style={{
+              writingMode: "vertical-rl",
+              transform: "rotate(180deg)",
+            }}
+          >
+            {formattedNumber}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

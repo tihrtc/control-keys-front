@@ -1,26 +1,382 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Habilita o dark mode baseado na classe .dark no <html> */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* Registra as cores e gradientes como classes nativas do Tailwind (bg-app, text-primary, bg-hef-gradient, etc.) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-surface-subtle);
+  --color-borderSubtle: var(--border-subtle);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-brand: var(--brand-primary);
+  --color-brand-teal: var(--brand-secondary);
+  --color-badge-bg: var(--badge-bg);
+  --color-badge-text: var(--badge-text);
+
+  --background-image-hef-gradient: linear-gradient(135deg, #006B8F 0%, #1D9A8A 100%);
+  --background-image-hef-gradient-dark: linear-gradient(135deg, #084C61 0%, #11695E 100%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Variáveis do Modo Claro (Light Mode) */
+:root {
+  --bg-app: #F4F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F8FAFC;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --brand-primary: #007791;
+  --brand-secondary: #1D9A8A;
+  --badge-bg: #E0F2FE;
+  --badge-text: #0284C7;
+  --scrollbar-thumb: rgba(100, 116, 139, 0.32);
+  --scrollbar-thumb-hover: rgba(0, 119, 145, 0.55);
+}
+
+/* Variáveis do Modo Escuro (Dark Mode) */
+.dark {
+  --bg-app: #0A1118;
+  --bg-surface: #111C26;
+  --bg-surface-subtle: #162330;
+  --border-subtle: #1E2D3D;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --brand-primary: #0D7490;
+  --brand-secondary: #148F7E;
+  --badge-bg: #13313D;
+  --badge-text: #2DD4BF;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --scrollbar-thumb-hover: rgba(45, 212, 191, 0.45);
+}
+
+/* Scrollbar minimalista integrada ao design system */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+/* Portal de impressão oculto na tela normal */
+.a4-print-root {
+  display: none;
+  box-shadow: none;
+}
+
+.a4-print-root .a4-sheet,
+.a4-print-root .key-label-sheet {
+  box-shadow: none;
+}
+
+/* Pré-visualização dentro do modal */
+.a4-print-root.a4-preview-mode,
+.a4-print-root.a4-preview-mode * {
+  visibility: visible;
+}
+
+.a4-print-root.a4-preview-mode {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+}
+
+.a4-print-root.a4-preview-mode .a4-sheet {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+}
+
+.a4-print-root.a4-preview-mode .a4-sheet + .a4-sheet {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.a4-print-root.a4-preview-mode.a4-portrait .a4-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 88mm);
+  column-gap: 4mm;
+  row-gap: 2.5mm;
+  justify-content: center;
+  align-content: start;
+}
+
+.a4-print-root.a4-preview-mode.a4-landscape .a4-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 88mm);
+  column-gap: 4mm;
+  row-gap: 2.5mm;
+  justify-content: center;
+  align-content: start;
+}
+
+/* Estilo compartilhado da etiqueta (Pré-visualização A4 e Impressão) */
+.a4-print-root.a4-preview-mode .key-label-sheet,
+[data-print-portal="true"] .key-label-sheet {
+  flex: none !important;
+  display: flex !important;
+  align-items: stretch !important;
+  width: 88mm !important;
+  height: 23mm !important;
+  min-width: 88mm !important;
+  max-width: 88mm !important;
+  min-height: 23mm !important;
+  max-height: 23mm !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 0.25mm dashed #475569 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-divider,
+[data-print-portal="true"] .key-label-divider {
+  flex: 0 0 0 !important;
+  width: 0 !important;
+  height: 92% !important;
+  align-self: center !important;
+  border-left: 0.4mm dashed #0f172a !important;
+  background: transparent !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-half,
+[data-print-portal="true"] .key-label-half {
+  flex: 1 1 50% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0.8mm 1.2mm !important;
+  gap: 1mm !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-number-slot,
+[data-print-portal="true"] .key-label-number-slot {
+  flex-shrink: 0 !important;
+  width: 3.5mm !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-number,
+[data-print-portal="true"] .key-label-number {
+  font-size: 7.4pt !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-texts,
+[data-print-portal="true"] .key-label-texts {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 0.3mm !important;
+  line-height: 1.08 !important;
+  padding: 0 0.5mm !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-room,
+[data-print-portal="true"] .key-label-room {
+  width: 100% !important;
+  font-size: 6.5pt !important;
+  font-weight: 900 !important;
+  text-align: center !important;
+  color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-block,
+.a4-print-root.a4-preview-mode .key-label-floor,
+[data-print-portal="true"] .key-label-block,
+[data-print-portal="true"] .key-label-floor {
+  width: 100% !important;
+  font-size: 5.5pt !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-qr,
+[data-print-portal="true"] .key-label-qr {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 15.5mm !important;
+  height: 15.5mm !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-qr img,
+.a4-print-root.a4-preview-mode .key-label-qr svg,
+[data-print-portal="true"] .key-label-qr img,
+[data-print-portal="true"] .key-label-qr svg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+@media print {
+  @page {
+    margin: 10mm 4mm 8mm 4mm;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    zoom: 1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Esconde qualquer elemento direto do body que não seja o portal de impressão */
+  body > *:not([data-print-portal="true"]) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  [data-print-portal="true"] {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  [data-print-portal="true"],
+  [data-print-portal="true"] * {
+    visibility: visible !important;
+  }
+
+  [data-print-portal="true"] .a4-print-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  [data-print-portal="true"] .a4-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding-top: 2mm !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  [data-print-portal="true"] .a4-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Paisagem (291mm x 190mm úteis): 3 colunas x 8 linhas = 24 etiquetas/folha */
+  [data-print-portal="true"] .a4-landscape .a4-sheet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 88mm) !important;
+    column-gap: 4mm !important;
+    row-gap: 2.5mm !important;
+    justify-content: center !important;
+    align-content: start !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Retrato (202mm x 279mm úteis): 2 colunas x 10 linhas = 20 etiquetas/folha */
+  [data-print-portal="true"] .a4-portrait .a4-sheet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 88mm) !important;
+    column-gap: 4mm !important;
+    row-gap: 2.5mm !important;
+    justify-content: center !important;
+    align-content: start !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-print-portal="true"] .key-label-sheet {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }
