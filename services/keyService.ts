@@ -203,6 +203,7 @@ export const keyService = {
       room_name: payload.room_name.trim(),
       has_copy: Boolean(payload.has_copy),
       department_public_id: payload.department_public_id?.trim() || null,
+      subdepartment_public_id: payload.subdepartment_public_id?.trim() || null,
       block_public_id: payload.block_public_id?.trim() || null,
       floor_public_id: payload.floor_public_id?.trim() || null,
       status_public_id: payload.status_public_id?.trim() || null,
@@ -246,6 +247,10 @@ export const keyService = {
     if (cleanPayload.department_public_id !== undefined) {
       cleanPayload.department_public_id =
         cleanPayload.department_public_id?.trim() || null;
+    }
+    if (cleanPayload.subdepartment_public_id !== undefined) {
+      cleanPayload.subdepartment_public_id =
+        cleanPayload.subdepartment_public_id?.trim() || null;
     }
     if (cleanPayload.block_public_id !== undefined) {
       cleanPayload.block_public_id = cleanPayload.block_public_id?.trim() || null;

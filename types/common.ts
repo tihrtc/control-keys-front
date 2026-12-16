@@ -24,6 +24,22 @@ export interface BlockFloorAssignmentPayload {
   floor_public_ids: string[];
 }
 
+export interface CommonDepartmentOption {
+  public_id: string;
+  nome: string;
+  has_subdepartments?: boolean | null;
+}
+
+export interface CommonSubdepartmentOption {
+  public_id: string;
+  nome: string;
+  department_public_id?: string | null;
+}
+
+export interface CommonSubdepartmentsParams {
+  department_public_id?: string;
+}
+
 export interface CommonStatusOption {
   public_id: string;
   code?: string | null;

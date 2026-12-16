@@ -14,6 +14,8 @@ export interface KeyFormData {
   room_name: string;
   block_public_id: string;
   floor_public_id: string;
+  department_public_id: string;
+  subdepartment_public_id: string;
   status_public_id: string;
   has_copy: boolean;
   notes: string;
@@ -27,11 +29,17 @@ interface KeyFormModalProps {
   formErrors?: KeyFormErrors;
   blockOptions: SelectOption[];
   floorOptions: SelectOption[];
+  departmentOptions?: SelectOption[];
+  subdepartmentOptions?: SelectOption[];
   statusOptions: SelectOption[];
   loadingFloors?: boolean;
+  loadingDepartments?: boolean;
+  loadingSubdepartments?: boolean;
   submitting?: boolean;
   loadingDetail?: boolean;
   error?: string | null;
+  disableFloor?: boolean;
+  hasFloors?: boolean;
   onFieldChange: <K extends keyof KeyFormData>(
     field: K,
     value: KeyFormData[K]
@@ -48,8 +56,12 @@ export function KeyFormModal({
   formErrors = {},
   blockOptions,
   floorOptions,
+  departmentOptions = [],
+  subdepartmentOptions = [],
   statusOptions,
   loadingFloors = false,
+  loadingDepartments = false,
+  loadingSubdepartments = false,
   submitting = false,
   loadingDetail = false,
   error = null,
@@ -73,6 +85,43 @@ export function KeyFormModal({
     });
   }, [statusOptions]);
 
+  const currentDepartmentId = formData.department_public_id || "";
+  const currentSubdepartmentId = formData.subdepartment_public_id || "";
+
+  // Garante que o valor atual em edição exista nas opções mesmo que a lista ainda esteja carregando
+  const effectiveDepartmentOptions = useMemo<SelectOption[]>(() => {
+    const list = Array.isArray(departmentOptions) ? [...departmentOptions] : [];
+    if (
+      currentDepartmentId &&
+      !list.some((opt) => String(opt.value) === currentDepartmentId)
+    ) {
+      const fallbackLabel =
+        (editingKey as (SelectedKeyItem & { department_name?: string }) | null)
+          ?.department_name || currentDepartmentId;
+      list.unshift({ value: currentDepartmentId, label: fallbackLabel });
+    }
+    return list;
+  }, [departmentOptions, currentDepartmentId, editingKey]);
+
+  const effectiveSubdepartmentOptions = useMemo<SelectOption[]>(() => {
+    const list = Array.isArray(subdepartmentOptions)
+      ? [...subdepartmentOptions]
+      : [];
+    if (
+      currentSubdepartmentId &&
+      !list.some((opt) => String(opt.value) === currentSubdepartmentId)
+    ) {
+      const fallbackLabel =
+        (
+          editingKey as
+            | (SelectedKeyItem & { subdepartment_name?: string })
+            | null
+        )?.subdepartment_name || currentSubdepartmentId;
+      list.unshift({ value: currentSubdepartmentId, label: fallbackLabel });
+    }
+    return list;
+  }, [subdepartmentOptions, currentSubdepartmentId, editingKey]);
+
   if (!isOpen) return null;
 
   const isEditing = Boolean(editingKey);
@@ -82,19 +131,41 @@ export function KeyFormModal({
   const isFloorDisabled =
     !hasBlockSelected || loadingFloors || floorOptions.length === 0;
 
+  const hasDepartmentSelected = Boolean(currentDepartmentId);
+  const isSubdepartmentDisabled =
+    (!hasDepartmentSelected && !currentSubdepartmentId) ||
+    loadingSubdepartments ||
+    effectiveSubdepartmentOptions.length === 0;
+
   const floorPlaceholder = !hasBlockSelected
     ? "Selecione um bloco primeiro..."
     : loadingFloors
-    ? "Carregando andares..."
-    : floorOptions.length === 0
-    ? "Bloco sem andares"
-    : "Selecione o andar...";
+      ? "Carregando andares..."
+      : floorOptions.length === 0
+        ? "Bloco sem andares"
+        : "Selecione o andar...";
+
+  const subdepartmentPlaceholder = !hasDepartmentSelected
+    ? "Selecione um setor primeiro..."
+    : loadingSubdepartments
+      ? "Carregando subsetores..."
+      : effectiveSubdepartmentOptions.length === 0
+        ? "Setor sem subsetores"
+        : "Opcional — selecione o subsetor...";
 
   const handleBlockChange = (val: string) => {
     const nextBlockId = val || "";
     onFieldChange("block_public_id", nextBlockId);
     if (nextBlockId !== formData.block_public_id) {
       onFieldChange("floor_public_id", "");
+    }
+  };
+
+  const handleDepartmentChange = (val: string) => {
+    const nextDepartmentId = val || "";
+    onFieldChange("department_public_id", nextDepartmentId);
+    if (nextDepartmentId !== currentDepartmentId) {
+      onFieldChange("subdepartment_public_id", "");
     }
   };
 
@@ -126,11 +197,10 @@ export function KeyFormModal({
         <div className="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
           <h3 className="text-sm font-bold text-primary">
             {isEditing
-              ? `Editar Chave${
-                  editingKey?.identifier_code
-                    ? ` (${editingKey.identifier_code})`
-                    : ""
-                }`
+              ? `Editar Chave${editingKey?.identifier_code
+                ? ` (${editingKey.identifier_code})`
+                : ""
+              }`
               : "Nova Chave"}
           </h3>
           <button
@@ -227,6 +297,42 @@ export function KeyFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold uppercase tracking-wider text-secondary mb-1">
+                Setor
+              </label>
+              <CustomSelect
+                searchable
+                disabled={loadingDepartments}
+                options={effectiveDepartmentOptions}
+                value={currentDepartmentId}
+                placeholder={
+                  loadingDepartments
+                    ? "Carregando setores..."
+                    : "Selecione o setor..."
+                }
+                onChange={handleDepartmentChange}
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-secondary mb-1">
+                Subsetor
+              </label>
+              <CustomSelect
+                searchable
+                disabled={isSubdepartmentDisabled}
+                options={effectiveSubdepartmentOptions}
+                value={currentSubdepartmentId}
+                placeholder={subdepartmentPlaceholder}
+                onChange={(val: string) =>
+                  onFieldChange("subdepartment_public_id", val || "")
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-secondary mb-1">
                 Status
               </label>
               <CustomSelect
@@ -281,8 +387,8 @@ export function KeyFormModal({
               {submitting
                 ? "Salvando..."
                 : isEditing
-                ? "Salvar Alterações"
-                : "Cadastrar"}
+                  ? "Salvar Alterações"
+                  : "Cadastrar"}
             </button>
           </div>
         </form>

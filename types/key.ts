@@ -34,6 +34,8 @@ export interface KeyTableItem {
   notes?: string | null;
   has_copy: boolean;
   department_name?: string | null;
+  subdepartment_public_id?: string | null;
+  subdepartment_name?: string | null;
   block_name?: string | null;
   floor_name?: string | null;
   status_code?: KeyStatusCode | null;
@@ -66,6 +68,7 @@ export interface KeyOnlyItem {
   has_copy: boolean;
   notes?: string | null;
   department_public_id?: string | null;
+  subdepartment_public_id?: string | null;
   block_public_id?: string | null;
   floor_public_id?: string | null;
   status_public_id?: string | null;
@@ -81,6 +84,8 @@ export interface KeyItem {
   has_copy: boolean;
   department_public_id?: string | null;
   department_name?: string | null;
+  subdepartment_public_id?: string | null;
+  subdepartment_name?: string | null;
   block_public_id?: string | null;
   block_name?: string | null;
   floor_public_id?: string | null;
@@ -113,6 +118,7 @@ export interface KeyListParams {
   room_name?: string;
   has_copy?: boolean;
   department_public_id?: string;
+  subdepartment_public_id?: string;
   block_public_id?: string;
   floor_public_id?: string;
   status_public_id?: string;
@@ -140,6 +146,7 @@ export interface CreateKeyPayload {
   room_name: string;
   has_copy: boolean;
   department_public_id?: string | null;
+  subdepartment_public_id?: string | null;
   block_public_id?: string | null;
   floor_public_id?: string | null;
   status_public_id?: string | null;
@@ -153,6 +160,7 @@ export interface UpdateKeyPayload {
   room_name?: string;
   has_copy?: boolean;
   department_public_id?: string | null;
+  subdepartment_public_id?: string | null;
   block_public_id?: string | null;
   floor_public_id?: string | null;
   status_public_id?: string | null;
@@ -167,6 +175,7 @@ export interface KeyFormData {
   block_id: string;
   floor_id: string;
   department_id: string;
+  subdepartment_id: string;
   status_id: string;
   notes: string;
 }

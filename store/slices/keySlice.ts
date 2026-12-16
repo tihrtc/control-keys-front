@@ -60,6 +60,8 @@ function toTableItem(item: KeyItem | KeyTableItem): KeyTableItem {
     notes: item.notes ?? null,
     has_copy: Boolean(item.has_copy),
     department_name: item.department_name ?? null,
+    subdepartment_public_id: item.subdepartment_public_id ?? null,
+    subdepartment_name: item.subdepartment_name ?? null,
     block_name: item.block_name ?? null,
     floor_name: item.floor_name ?? null,
     status_code: item.status_code ?? null,

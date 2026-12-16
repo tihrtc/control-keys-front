@@ -26,6 +26,11 @@ import {
 } from "@/components";
 import { PermissionGate } from "@/components/common/PermissionGate";
 import { useAppDispatch, useAppSelector } from "@/store";
+import {
+  clearCommonSubdepartments,
+  fetchCommonDepartmentsRequest,
+  fetchCommonSubdepartmentsRequest,
+} from "@/store/slices/commonSlice";
 import { clearKeyFeedback } from "@/store/slices/keySlice";
 import { useKeys, HasCopyFilter } from "@/hooks/useKeys";
 import { useDialogModal } from "@/hooks/useDialogModal";
@@ -38,25 +43,22 @@ const HAS_COPY_OPTIONS: SelectOption[] = [
   { value: "false", label: "Sem cópia (Não)" },
 ];
 
-const SORT_BY_OPTIONS: SelectOption[] = [
-  { value: "floor_name", label: "Andar (Térreo primeiro)" },
-  { value: "identifier_code", label: "Código" },
-  { value: "key_number", label: "Nº da Chave" },
-  { value: "room_name", label: "Sala" },
-  { value: "block_name", label: "Bloco" },
-  { value: "department_name", label: "Setor" },
-  { value: "status_name", label: "Status" },
-  { value: "created_at", label: "Data de Criação" },
-];
-
-const SORT_ORDER_OPTIONS: SelectOption[] = [
-  { value: "asc", label: "Crescente (ASC)" },
-  { value: "desc", label: "Decrescente (DESC)" },
-];
-
 export default function KeysPage() {
   const dispatch = useAppDispatch();
-  const statuses = useAppSelector((state) => state.common?.statuses ?? []);
+
+  const {
+    statuses,
+    departments,
+    subdepartments,
+    loadingDepartments,
+    loadingSubdepartments,
+  } = useAppSelector((state) => ({
+    statuses: state.common?.statuses ?? [],
+    departments: state.common?.departments ?? [],
+    subdepartments: state.common?.subdepartments ?? [],
+    loadingDepartments: Boolean(state.common?.loadingDepartments),
+    loadingSubdepartments: Boolean(state.common?.loadingSubdepartments),
+  }));
 
   const {
     keys,
@@ -136,6 +138,29 @@ export default function KeysPage() {
     setIsMounted(true);
   }, []);
 
+  // Carrega setores/departamentos disponíveis para filtros e formulário
+  useEffect(() => {
+    dispatch(fetchCommonDepartmentsRequest());
+  }, [dispatch]);
+
+  const activeDepartmentId = formModalOpen
+    ? formData.department_id?.trim() || ""
+    : filters.department_public_id?.trim() || "";
+
+  // Carrega subsetores vinculados ao setor ativo (no modal quando aberto, ou nos filtros)
+  useEffect(() => {
+    if (!activeDepartmentId) {
+      dispatch(clearCommonSubdepartments());
+      return;
+    }
+
+    dispatch(
+      fetchCommonSubdepartmentsRequest({
+        department_public_id: activeDepartmentId,
+      })
+    );
+  }, [dispatch, activeDepartmentId]);
+
   // Atualiza no cache os dados de chaves já selecionadas caso sejam editadas na página atual
   useEffect(() => {
     if (selectedIds.length === 0 || keys.length === 0) return;
@@ -193,6 +218,40 @@ export default function KeysPage() {
     return Array.isArray(floorOptions) ? floorOptions : [];
   }, [isFloorFormEnabled, floorOptions]);
 
+  const departmentOptions = useMemo<SelectOption[]>(() => {
+    const source = Array.isArray(departments) ? departments : [];
+    return source.map((dept) => ({
+      value: dept.public_id,
+      label: dept.nome,
+    }));
+  }, [departments]);
+
+  const departmentFilterOptions = useMemo<SelectOption[]>(() => {
+    return [{ value: "", label: "Todos os Setores" }, ...departmentOptions];
+  }, [departmentOptions]);
+
+  const subdepartmentOptions = useMemo<SelectOption[]>(() => {
+    if (!activeDepartmentId) return [];
+    const source = Array.isArray(subdepartments) ? subdepartments : [];
+    return source
+      .filter(
+        (sub) =>
+          !sub.department_public_id ||
+          sub.department_public_id === activeDepartmentId
+      )
+      .map((sub) => ({
+        value: sub.public_id,
+        label: sub.nome,
+      }));
+  }, [subdepartments, activeDepartmentId]);
+
+  const subdepartmentFilterOptions = useMemo<SelectOption[]>(() => {
+    if (!filters.department_public_id?.trim()) {
+      return [{ value: "", label: "Selecione um setor primeiro" }];
+    }
+    return [{ value: "", label: "Todos os Subsetores" }, ...subdepartmentOptions];
+  }, [filters.department_public_id, subdepartmentOptions]);
+
   const normalizedStatusFilterOptions = useMemo<SelectOption[]>(() => {
     const source = Array.isArray(statusOptions) ? statusOptions : [];
     return [{ value: "", label: "Todos os Status" }, ...source];
@@ -205,17 +264,20 @@ export default function KeysPage() {
     if (filters.room_name.trim()) count += 1;
     if (filters.has_copy !== "ALL") count += 1;
     if (filters.department_public_id.trim()) count += 1;
+    if (filters.subdepartment_public_id.trim()) count += 1;
     if (filters.created_at.trim()) count += 1;
     if (filters.created_at_end.trim()) count += 1;
     return count;
   }, [filters]);
 
-  const handleSortOrderChange = useCallback(
-    (nextOrder: string) => {
-      if (!nextOrder || nextOrder === sortDirection) return;
-      handleSort(sortField);
+  const handleFilterDepartmentChange = useCallback(
+    (nextDeptId: string) => {
+      handleFilterChange("department_public_id", nextDeptId);
+      if (nextDeptId !== filters.department_public_id) {
+        handleFilterChange("subdepartment_public_id", "");
+      }
     },
-    [sortDirection, sortField, handleSort]
+    [filters.department_public_id, handleFilterChange]
   );
 
   // Seleciona/desmarca todos os itens da página atual preservando seleções de outras páginas
@@ -435,6 +497,8 @@ export default function KeysPage() {
       room_name: formData.room_name ?? "",
       block_public_id: formData.block_id ?? "",
       floor_public_id: isFloorFormEnabled ? (formData.floor_id ?? "") : "",
+      department_public_id: formData.department_id ?? "",
+      subdepartment_public_id: formData.subdepartment_id ?? "",
       status_public_id: formData.status_id ?? "",
       has_copy: Boolean(formData.has_copy),
       notes: formData.notes ?? "",
@@ -450,6 +514,8 @@ export default function KeysPage() {
         | "room_name"
         | "block_public_id"
         | "floor_public_id"
+        | "department_public_id"
+        | "subdepartment_public_id"
         | "status_public_id"
         | "has_copy"
         | "notes",
@@ -462,6 +528,14 @@ export default function KeysPage() {
       if (field === "floor_public_id") {
         if (!isFloorFormEnabled) return;
         handleFormFieldChange("floor_id", String(value));
+        return;
+      }
+      if (field === "department_public_id") {
+        handleFormFieldChange("department_id", String(value));
+        return;
+      }
+      if (field === "subdepartment_public_id") {
+        handleFormFieldChange("subdepartment_id", String(value));
         return;
       }
       if (field === "status_public_id") {
@@ -760,16 +834,49 @@ export default function KeysPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-1">
-                  Setor (ID Público)
+                  Setor
                 </label>
-                <input
-                  type="text"
+                <CustomSelect
+                  searchable
+                  disabled={loadingDepartments}
+                  options={departmentFilterOptions}
                   value={filters.department_public_id}
-                  onChange={(e) =>
-                    handleFilterChange("department_public_id", e.target.value)
+                  placeholder={
+                    loadingDepartments ? "Carregando setores..." : "Todos os Setores"
                   }
-                  placeholder="UUID do setor"
-                  className="w-full h-10 px-3 text-xs font-mono bg-subtle border border-borderSubtle rounded-xl text-primary placeholder:font-sans placeholder:text-secondary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/25 focus:border-brand transition-all"
+                  onChange={handleFilterDepartmentChange}
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-1">
+                  Subsetor
+                </label>
+                <CustomSelect
+                  searchable
+                  disabled={
+                    !filters.department_public_id?.trim() ||
+                    loadingSubdepartments ||
+                    subdepartmentOptions.length === 0
+                  }
+                  options={subdepartmentFilterOptions}
+                  value={
+                    filters.department_public_id?.trim()
+                      ? filters.subdepartment_public_id
+                      : ""
+                  }
+                  placeholder={
+                    !filters.department_public_id?.trim()
+                      ? "Selecione um setor primeiro"
+                      : loadingSubdepartments
+                      ? "Carregando subsetores..."
+                      : subdepartmentOptions.length === 0
+                      ? "Setor sem subsetores"
+                      : "Todos os Subsetores"
+                  }
+                  onChange={(val: string) =>
+                    handleFilterChange("subdepartment_public_id", val)
+                  }
                 />
               </div>
 
@@ -789,32 +896,6 @@ export default function KeysPage() {
                   onChange={(val) => handleFilterChange("created_at_end", val)}
                   placeholder="Selecione a data final..."
                 />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-1">
-                  Ordenação
-                </label>
-                <div className="grid grid-cols-12 gap-2">
-                  <div className="col-span-6">
-                    <CustomSelect
-                      options={SORT_BY_OPTIONS}
-                      value={sortField}
-                      placeholder="Campo"
-                      onChange={(val: string) =>
-                        handleSort(val || "identifier_code")
-                      }
-                    />
-                  </div>
-                  <div className="col-span-6">
-                    <CustomSelect
-                      options={SORT_ORDER_OPTIONS}
-                      value={sortDirection}
-                      placeholder="Direção"
-                      onChange={handleSortOrderChange}
-                    />
-                  </div>
-                </div>
               </div>
             </div>
           )}
@@ -1051,14 +1132,17 @@ export default function KeysPage() {
         formErrors={formErrors}
         blockOptions={blockOptions}
         floorOptions={modalFloorOptions}
+        departmentOptions={departmentOptions}
+        subdepartmentOptions={subdepartmentOptions}
         statusOptions={statusOptions}
+        loadingDepartments={loadingDepartments}
+        loadingSubdepartments={loadingSubdepartments}
         submitting={submitting}
         loadingDetail={loadingDetail}
         error={error}
         onFieldChange={handleKeyModalFieldChange}
         onCreateSubmit={handleSubmitForm}
         onUpdateSubmit={handleSubmitForm}
-        // @ts-expect-error repassa caso o componente aceite controle explícito de desativação do andar
         disableFloor={!isFloorFormEnabled}
         hasFloors={isFloorFormEnabled}
       />

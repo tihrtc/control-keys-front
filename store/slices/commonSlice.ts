@@ -1,9 +1,12 @@
 import {
+  CommonDepartmentOption,
   CommonFloorsParams,
   CommonJobOption,
   CommonJobsParams,
   CommonLocationOption,
   CommonStatusOption,
+  CommonSubdepartmentOption,
+  CommonSubdepartmentsParams,
   CommonUserOption,
   CommonUsersParams,
 } from "@/types/common";
@@ -12,11 +15,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface CommonLookupState {
   blocks: CommonLocationOption[];
   floors: CommonLocationOption[];
+  departments: CommonDepartmentOption[];
+  subdepartments: CommonSubdepartmentOption[];
   statuses: CommonStatusOption[];
   users: CommonUserOption[];
   jobs: CommonJobOption[];
   loadingBlocks: boolean;
   loadingFloors: boolean;
+  loadingDepartments: boolean;
+  loadingSubdepartments: boolean;
   loadingStatuses: boolean;
   loadingUsers: boolean;
   loadingJobs: boolean;
@@ -26,11 +33,15 @@ export interface CommonLookupState {
 const initialState: CommonLookupState = {
   blocks: [],
   floors: [],
+  departments: [],
+  subdepartments: [],
   statuses: [],
   users: [],
   jobs: [],
   loadingBlocks: false,
   loadingFloors: false,
+  loadingDepartments: false,
+  loadingSubdepartments: false,
   loadingStatuses: false,
   loadingUsers: false,
   loadingJobs: false,
@@ -82,6 +93,49 @@ const commonSlice = createSlice({
     clearCommonFloors(state) {
       state.floors = [];
       state.loadingFloors = false;
+    },
+
+    // Setores / Departamentos (/common/departments)
+    fetchCommonDepartmentsRequest(state) {
+      state.loadingDepartments = true;
+      state.error = null;
+    },
+    fetchCommonDepartmentsSuccess(
+      state,
+      action: PayloadAction<CommonDepartmentOption[]>
+    ) {
+      state.loadingDepartments = false;
+      state.departments = Array.isArray(action.payload) ? action.payload : [];
+      state.error = null;
+    },
+    fetchCommonDepartmentsFailure(state, action: PayloadAction<string>) {
+      state.loadingDepartments = false;
+      state.error = action.payload;
+    },
+
+    // Subsetores (/common/subdepartments?department_public_id=...)
+    fetchCommonSubdepartmentsRequest(
+      state,
+      _action: PayloadAction<CommonSubdepartmentsParams | string | undefined>
+    ) {
+      state.loadingSubdepartments = true;
+      state.error = null;
+    },
+    fetchCommonSubdepartmentsSuccess(
+      state,
+      action: PayloadAction<CommonSubdepartmentOption[]>
+    ) {
+      state.loadingSubdepartments = false;
+      state.subdepartments = Array.isArray(action.payload) ? action.payload : [];
+      state.error = null;
+    },
+    fetchCommonSubdepartmentsFailure(state, action: PayloadAction<string>) {
+      state.loadingSubdepartments = false;
+      state.error = action.payload;
+    },
+    clearCommonSubdepartments(state) {
+      state.subdepartments = [];
+      state.loadingSubdepartments = false;
     },
 
     // Status (/common/statuses?entity=...)
@@ -141,13 +195,14 @@ const commonSlice = createSlice({
       state.error = action.payload;
     },
 
-    // Carregar blocos, andares, status, usuários e cargos de uma vez
+    // Carregar blocos, andares, setores, subsetores, status, usuários e cargos de uma vez
     fetchAllCommonLookupsRequest(
       state,
       _action: PayloadAction<
         | {
             statusEntity?: string;
             floorParams?: CommonFloorsParams | string;
+            subdepartmentsParams?: CommonSubdepartmentsParams | string;
             usersParams?: CommonUsersParams;
             jobsParams?: CommonJobsParams;
           }
@@ -156,6 +211,8 @@ const commonSlice = createSlice({
     ) {
       state.loadingBlocks = true;
       state.loadingFloors = true;
+      state.loadingDepartments = true;
+      state.loadingSubdepartments = true;
       state.loadingStatuses = true;
       state.loadingUsers = true;
       state.loadingJobs = true;
@@ -172,6 +229,13 @@ export const {
   fetchCommonFloorsSuccess,
   fetchCommonFloorsFailure,
   clearCommonFloors,
+  fetchCommonDepartmentsRequest,
+  fetchCommonDepartmentsSuccess,
+  fetchCommonDepartmentsFailure,
+  fetchCommonSubdepartmentsRequest,
+  fetchCommonSubdepartmentsSuccess,
+  fetchCommonSubdepartmentsFailure,
+  clearCommonSubdepartments,
   fetchCommonStatusesRequest,
   fetchCommonStatusesSuccess,
   fetchCommonStatusesFailure,

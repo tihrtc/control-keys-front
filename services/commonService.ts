@@ -2,12 +2,15 @@ import { api } from "@/lib/api";
 import { ApiResponse } from "@/types/api";
 
 import {
+  CommonDepartmentOption,
   CommonFloorsParams,
   CommonJobOption,
   CommonJobsParams,
   CommonKeyOption,
   CommonLocationOption,
   CommonStatusOption,
+  CommonSubdepartmentOption,
+  CommonSubdepartmentsParams,
   CommonUserOption,
   CommonUsersParams,
 } from "@/types/common";
@@ -46,6 +49,38 @@ export const commonService = {
       "/common/floors",
       {
         params: blockPublicId ? { block_public_id: blockPublicId } : undefined,
+      }
+    );
+    return response.data.data ?? [];
+  },
+
+  /**
+   * Lista setores/departamentos (GET /common/departments)
+   */
+  getDepartments: async (): Promise<CommonDepartmentOption[]> => {
+    const response = await api.get<ApiResponse<CommonDepartmentOption[]>>(
+      "/common/departments"
+    );
+    return response.data.data ?? [];
+  },
+
+  /**
+   * Lista subsetores, com filtro opcional por department_public_id (GET /common/subdepartments)
+   */
+  getSubdepartments: async (
+    params?: CommonSubdepartmentsParams | string
+  ): Promise<CommonSubdepartmentOption[]> => {
+    const departmentPublicId =
+      typeof params === "string"
+        ? params.trim()
+        : params?.department_public_id?.trim();
+
+    const response = await api.get<ApiResponse<CommonSubdepartmentOption[]>>(
+      "/common/subdepartments",
+      {
+        params: departmentPublicId
+          ? { department_public_id: departmentPublicId }
+          : undefined,
       }
     );
     return response.data.data ?? [];

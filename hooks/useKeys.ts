@@ -47,6 +47,7 @@ export interface KeySearchFilters {
   room_name: string;
   has_copy: HasCopyFilter;
   department_public_id: string;
+  subdepartment_public_id: string;
   block_public_id: string;
   floor_public_id: string;
   status_public_id: string;
@@ -72,6 +73,7 @@ const INITIAL_FILTERS: KeySearchFilters = {
   room_name: "",
   has_copy: "ALL",
   department_public_id: "",
+  subdepartment_public_id: "",
   block_public_id: "",
   floor_public_id: "",
   status_public_id: "",
@@ -88,6 +90,7 @@ const EMPTY_FORM: KeyFormData = {
   block_id: "",
   floor_id: "",
   department_id: "",
+  subdepartment_id: "",
   status_id: "",
   notes: "",
 };
@@ -98,6 +101,7 @@ const FREE_TEXT_FILTER_FIELDS: ReadonlyArray<keyof KeySearchFilters> = [
   "key_number",
   "room_name",
   "department_public_id",
+  "subdepartment_public_id",
 ];
 
 function sanitizeSingleValue(value?: string | string[] | null): string {
@@ -439,6 +443,9 @@ export function useKeys() {
       const deptVal = sanitizeSingleValue(filters.department_public_id);
       if (deptVal) queryParams.department_public_id = deptVal;
 
+      const subdeptVal = sanitizeSingleValue(filters.subdepartment_public_id);
+      if (subdeptVal) queryParams.subdepartment_public_id = subdeptVal;
+
       const blockVal = sanitizeSingleValue(filters.block_public_id);
       if (blockVal) queryParams.block_public_id = blockVal;
 
@@ -514,7 +521,6 @@ export function useKeys() {
     }
   }, [formModalOpen, submitting, error, dispatch]);
 
-  // 1. Carrega os andares do bloco do formulário APENAS quando o modal abre ou o block_id muda
   useEffect(() => {
     if (!formModalOpen) {
       lastFetchedFormBlockRef.current = null;
@@ -544,7 +550,6 @@ export function useKeys() {
     dispatch(fetchCommonFloorsRequest({ block_public_id: blockId }));
   }, [formModalOpen, formData.block_id, blockHasFloorsMap, dispatch]);
 
-  // 2. Sincroniza o detalhe da chave (GET /keys/:id) com o formulário apenas UMA vez por chave
   useEffect(() => {
     if (!formModalOpen || !editingKey || !selectedKey) {
       if (!formModalOpen) syncedDetailIdRef.current = null;
@@ -596,6 +601,10 @@ export function useKeys() {
       floor_id: blockHasFloors ? resolvedFloor || prev.floor_id : "",
       department_id:
         (merged.department_public_id || "").trim() || prev.department_id,
+      subdepartment_id:
+        merged.subdepartment_public_id !== undefined
+          ? (merged.subdepartment_public_id || "").trim()
+          : prev.subdepartment_id,
       status_id: resolvedStatus || prev.status_id,
       notes: merged.notes ?? prev.notes,
     }));
@@ -744,6 +753,7 @@ export function useKeys() {
       Boolean(sanitizeSingleValue(filters.room_name)) ||
       filters.has_copy !== "ALL" ||
       Boolean(sanitizeSingleValue(filters.department_public_id)) ||
+      Boolean(sanitizeSingleValue(filters.subdepartment_public_id)) ||
       Boolean(sanitizeSingleValue(filters.block_public_id)) ||
       Boolean(sanitizeSingleValue(filters.floor_public_id)) ||
       Boolean(sanitizeSingleValue(filters.status_public_id)) ||
@@ -850,6 +860,16 @@ export function useKeys() {
         } else {
           dispatch(clearCommonFloors());
         }
+        return;
+      }
+
+      if (field === "department_public_id") {
+        const nextDept = sanitizeSingleValue(value as string);
+        setFilters((prev) => ({
+          ...prev,
+          department_public_id: nextDept,
+          subdepartment_public_id: "",
+        }));
         return;
       }
 
@@ -994,6 +1014,7 @@ export function useKeys() {
         block_id: resolvedBlock,
         floor_id: resolvedFloor,
         department_id: (item.department_public_id || "").trim(),
+        subdepartment_id: (item.subdepartment_public_id || "").trim(),
         status_id: resolvedStatus,
         notes: item.notes || "",
       });
@@ -1044,6 +1065,10 @@ export function useKeys() {
           updated.floor_id = "";
         } else if (!effectiveHasFloors) {
           updated.floor_id = "";
+        }
+
+        if (field === "department_id") {
+          updated.subdepartment_id = "";
         }
 
         if (!editingKey) {
@@ -1130,6 +1155,9 @@ export function useKeys() {
         sanitizeSingleValue(editingKey?.department_public_id) ||
         null;
 
+      const resolvedSubdeptPublicId =
+        sanitizeSingleValue(formData.subdepartment_id) || null;
+
       const resolvedStatusPublicId =
         sanitizeSingleValue(formData.status_id) ||
         sanitizeSingleValue(editingKey?.status_public_id) ||
@@ -1143,6 +1171,7 @@ export function useKeys() {
           block_public_id: resolvedBlockPublicId,
           floor_public_id: resolvedFloorPublicId,
           department_public_id: resolvedDeptPublicId,
+          subdepartment_public_id: resolvedSubdeptPublicId,
           status_public_id: resolvedStatusPublicId,
           notes: formData.notes.trim() || null,
         };
@@ -1162,6 +1191,7 @@ export function useKeys() {
           block_public_id: resolvedBlockPublicId,
           floor_public_id: resolvedFloorPublicId,
           department_public_id: resolvedDeptPublicId,
+          subdepartment_public_id: resolvedSubdeptPublicId,
           status_public_id: resolvedStatusPublicId,
           notes: formData.notes.trim() || null,
         };

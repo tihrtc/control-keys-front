@@ -3,8 +3,15 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SelectedKeyItem } from "@/types/key";
 
+export type KeyLabelItem = SelectedKeyItem & {
+  department_name?: string | null;
+  subdepartment_name?: string | null;
+  sector_name?: string | null;
+  subsector_name?: string | null;
+};
+
 export interface KeyLabelCardProps {
-  keyItem: SelectedKeyItem;
+  keyItem: KeyLabelItem;
   faepaLogoSrc?: string;
   className?: string;
   style?: React.CSSProperties;
@@ -47,39 +54,51 @@ function QrCodeImage({
 }
 
 interface InfoTextsProps {
-  keyItem: SelectedKeyItem;
+  keyItem: KeyLabelItem;
   scale: number;
 }
 
 function InfoTexts({ keyItem, scale }: InfoTextsProps) {
-  const roomFontPx = Math.max(7.6, 9.2 * scale);
-  const blockFontPx = Math.max(6.2, 7.2 * scale);
-  const floorFontPx = Math.max(6.0, 7.0 * scale);
-  const gapPx = Math.max(0.8, 1.2 * scale);
+  const roomFontPx = Math.max(7.2, 8.8 * scale);
+  const blockFontPx = Math.max(5.8, 6.8 * scale);
+  const floorFontPx = Math.max(5.6, 6.6 * scale);
+  const deptFontPx = Math.max(5.5, 6.4 * scale);
+  const subdeptFontPx = Math.max(5.3, 6.2 * scale);
+  const gapPx = Math.max(0.6, 1.0 * scale);
 
   const roomName = (keyItem.room_name || keyItem.identifier_code || "").trim();
   const blockName = (keyItem.block_name || "").trim();
   const floorName = (keyItem.floor_name || "").trim();
+  const departmentName = (
+    keyItem.department_name ||
+    keyItem.sector_name ||
+    ""
+  ).trim();
+  const subdepartmentName = (
+    keyItem.subdepartment_name ||
+    keyItem.subsector_name ||
+    ""
+  ).trim();
 
   return (
     <div
       className="key-label-texts min-w-0 flex-1 flex flex-col items-center justify-center text-center overflow-hidden"
       style={{
         gap: `${gapPx}px`,
-        lineHeight: 1.08,
+        lineHeight: 1.05,
         writingMode: "horizontal-tb",
         color: "#0f172a",
       }}
     >
       <div
-        className="key-label-room font-sans font-black break-words w-full"
+        className="key-label-room font-sans font-black wrap-break-word w-full"
         style={{ fontSize: `${roomFontPx}px`, color: "#0f172a" }}
       >
         {roomName}
       </div>
       {blockName && (
         <div
-          className="key-label-block font-sans font-bold break-words w-full"
+          className="key-label-block font-sans font-bold wrap-break-word w-full"
           style={{ fontSize: `${blockFontPx}px`, color: "#0f172a" }}
         >
           {blockName}
@@ -87,10 +106,26 @@ function InfoTexts({ keyItem, scale }: InfoTextsProps) {
       )}
       {floorName && (
         <div
-          className="key-label-floor font-sans font-extrabold break-words w-full"
+          className="key-label-floor font-sans font-extrabold wrap-break-word w-full"
           style={{ fontSize: `${floorFontPx}px`, color: "#0f172a" }}
         >
           {floorName}
+        </div>
+      )}
+      {departmentName && (
+        <div
+          className="key-label-department font-sans font-bold wrap-break-word w-full"
+          style={{ fontSize: `${deptFontPx}px`, color: "#0f172a" }}
+        >
+          {departmentName}
+        </div>
+      )}
+      {subdepartmentName && (
+        <div
+          className="key-label-subdepartment font-sans font-semibold wrap-break-word w-full"
+          style={{ fontSize: `${subdeptFontPx}px`, color: "#334155" }}
+        >
+          {subdepartmentName}
         </div>
       )}
     </div>
@@ -144,12 +179,12 @@ export function KeyLabelCard({
   const halfWidthPct = "49.6%";
   const dividerWidthPx = Math.max(1.4, Math.round(1.8 * scale));
   const dividerHeightPct = "92%";
-  const sidePaddingV = `${Math.max(1.5, 2.5 * scale)}px`;
+  const sidePaddingV = `${Math.max(1.5, 2.2 * scale)}px`;
   const sidePaddingH = `${Math.max(2.5, 4 * scale)}px`;
   const innerGapPx = Math.max(2.5, 4 * scale);
   const verticalSlotWidthPx = Math.max(11, 13 * scale);
   const verticalFontPx = Math.max(8.2, 9.8 * scale);
-  const qrSizePx = Math.max(46, Math.min(cardSize.height * 0.72, 62 * scale));
+  const qrSizePx = Math.max(44, Math.min(cardSize.height * 0.7, 60 * scale));
 
   return (
     <div

@@ -3,8 +3,15 @@
 import React, { useMemo } from "react";
 import { KeyItem } from "@/types/key";
 
+export type KeyLabelSingleItem = KeyItem & {
+  department_name?: string | null;
+  subdepartment_name?: string | null;
+  sector_name?: string | null;
+  subsector_name?: string | null;
+};
+
 export interface KeyLabelSingleViewProps {
-  keyItem: KeyItem;
+  keyItem: KeyLabelSingleItem;
   faepaLogoSrc?: string;
   className?: string;
 }
@@ -47,18 +54,39 @@ function QrCodeBox({
   );
 }
 
-function LabelTextBlock({ keyItem }: { keyItem: KeyItem }) {
+function LabelTextBlock({ keyItem }: { keyItem: KeyLabelSingleItem }) {
+  const departmentName = (
+    keyItem.department_name ||
+    keyItem.sector_name ||
+    ""
+  ).trim();
+  const subdepartmentName = (
+    keyItem.subdepartment_name ||
+    keyItem.subsector_name ||
+    ""
+  ).trim();
+
   return (
-    <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center leading-tight text-slate-950">
-      <div className="font-sans font-extrabold text-sm break-words w-full">
+    <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center leading-tight text-slate-950 gap-0.5">
+      <div className="font-sans font-extrabold text-sm wrap-break-word w-full">
         {keyItem.room_name}
       </div>
-      <div className="font-sans font-semibold text-xs break-words w-full">
+      <div className="font-sans font-semibold text-xs wrap-break-word w-full">
         {keyItem.block_name || "Bloco não inf."}
       </div>
-      <div className="font-sans font-bold text-xs break-words w-full">
+      <div className="font-sans font-bold text-xs wrap-break-word w-full">
         {keyItem.floor_name || "Geral / Único"}
       </div>
+      {departmentName && (
+        <div className="font-sans font-bold text-[11px] wrap-break-word w-full">
+          {departmentName}
+        </div>
+      )}
+      {subdepartmentName && (
+        <div className="font-sans font-medium text-[11px] text-slate-700 wrap-break-word w-full">
+          {subdepartmentName}
+        </div>
+      )}
     </div>
   );
 }

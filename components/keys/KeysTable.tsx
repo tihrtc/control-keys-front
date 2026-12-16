@@ -197,14 +197,21 @@ export function KeysTable({
         ),
       },
       {
-        header: "Setor",
+        header: "Setor / Subsetor",
         accessorKey: "department_name",
         sortable: true,
-        width: "w-44",
+        width: "w-48",
         cell: (item) => (
-          <span className="text-xs font-medium text-primary/85">
-            {item.department_name || "—"}
-          </span>
+          <div>
+            <div className="text-xs font-medium text-primary/90">
+              {item.department_name || "—"}
+            </div>
+            {item.subdepartment_name && (
+              <div className="text-xs text-secondary mt-0.5">
+                {item.subdepartment_name}
+              </div>
+            )}
+          </div>
         ),
       },
       {

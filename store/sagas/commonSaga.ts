@@ -6,6 +6,9 @@ import {
   fetchCommonBlocksFailure,
   fetchCommonBlocksRequest,
   fetchCommonBlocksSuccess,
+  fetchCommonDepartmentsFailure,
+  fetchCommonDepartmentsRequest,
+  fetchCommonDepartmentsSuccess,
   fetchCommonFloorsFailure,
   fetchCommonFloorsRequest,
   fetchCommonFloorsSuccess,
@@ -15,16 +18,22 @@ import {
   fetchCommonStatusesFailure,
   fetchCommonStatusesRequest,
   fetchCommonStatusesSuccess,
+  fetchCommonSubdepartmentsFailure,
+  fetchCommonSubdepartmentsRequest,
+  fetchCommonSubdepartmentsSuccess,
   fetchCommonUsersFailure,
   fetchCommonUsersRequest,
   fetchCommonUsersSuccess,
 } from "@/store/slices/commonSlice";
 import {
+  CommonDepartmentOption,
   CommonFloorsParams,
   CommonJobOption,
   CommonJobsParams,
   CommonLocationOption,
   CommonStatusOption,
+  CommonSubdepartmentOption,
+  CommonSubdepartmentsParams,
   CommonUserOption,
   CommonUsersParams,
 } from "@/types/common";
@@ -82,6 +91,39 @@ function* handleFetchCommonFloors(
     yield put(
       fetchCommonFloorsFailure(
         extractErrorMessage(error, "Erro ao carregar andares para seleção.")
+      )
+    );
+  }
+}
+
+function* handleFetchCommonDepartments() {
+  try {
+    const data: CommonDepartmentOption[] = yield call(
+      commonService.getDepartments
+    );
+    yield put(fetchCommonDepartmentsSuccess(data));
+  } catch (error) {
+    yield put(
+      fetchCommonDepartmentsFailure(
+        extractErrorMessage(error, "Erro ao carregar setores para seleção.")
+      )
+    );
+  }
+}
+
+function* handleFetchCommonSubdepartments(
+  action: PayloadAction<CommonSubdepartmentsParams | string | undefined>
+) {
+  try {
+    const data: CommonSubdepartmentOption[] = yield call(
+      commonService.getSubdepartments,
+      action.payload
+    );
+    yield put(fetchCommonSubdepartmentsSuccess(data));
+  } catch (error) {
+    yield put(
+      fetchCommonSubdepartmentsFailure(
+        extractErrorMessage(error, "Erro ao carregar subsetores para seleção.")
       )
     );
   }
@@ -147,6 +189,7 @@ function* handleFetchAllCommonLookups(
     | {
         statusEntity?: string;
         floorParams?: CommonFloorsParams | string;
+        subdepartmentsParams?: CommonSubdepartmentsParams | string;
         usersParams?: CommonUsersParams;
         jobsParams?: CommonJobsParams;
       }
@@ -155,6 +198,7 @@ function* handleFetchAllCommonLookups(
 ) {
   const statusEntity = action.payload?.statusEntity;
   const floorParams = action.payload?.floorParams;
+  const subdepartmentsParams = action.payload?.subdepartmentsParams;
   const usersParams = action.payload?.usersParams;
   const jobsParams = action.payload?.jobsParams;
 
@@ -163,6 +207,11 @@ function* handleFetchAllCommonLookups(
     call(handleFetchCommonFloors, {
       type: fetchCommonFloorsRequest.type,
       payload: floorParams,
+    }),
+    call(handleFetchCommonDepartments),
+    call(handleFetchCommonSubdepartments, {
+      type: fetchCommonSubdepartmentsRequest.type,
+      payload: subdepartmentsParams,
     }),
     call(handleFetchCommonStatuses, {
       type: fetchCommonStatusesRequest.type,
@@ -182,6 +231,14 @@ function* handleFetchAllCommonLookups(
 export function* commonSaga() {
   yield takeLatest(fetchCommonBlocksRequest.type, handleFetchCommonBlocks);
   yield takeLatest(fetchCommonFloorsRequest.type, handleFetchCommonFloors);
+  yield takeLatest(
+    fetchCommonDepartmentsRequest.type,
+    handleFetchCommonDepartments
+  );
+  yield takeLatest(
+    fetchCommonSubdepartmentsRequest.type,
+    handleFetchCommonSubdepartments
+  );
   yield takeLatest(fetchCommonStatusesRequest.type, handleFetchCommonStatuses);
   yield takeLatest(fetchCommonUsersRequest.type, handleFetchCommonUsers);
   yield takeLatest(fetchCommonJobsRequest.type, handleFetchCommonJobs);
