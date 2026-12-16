@@ -61,12 +61,6 @@ export function useAccessControl() {
   const hasPermission = useCallback(
     (code: string): boolean => {
       const allowed = !isAuthenticated ? false : isAdmin ? true : effectivePermissions.has(code);
-      console.log("[useAccessControl] hasPermission:", {
-        code,
-        isAuthenticated,
-        isAdmin,
-        allowed,
-      });
       return allowed;
     },
     [isAuthenticated, isAdmin, effectivePermissions]
@@ -79,12 +73,6 @@ export function useAccessControl() {
         : isAdmin
         ? true
         : codes.some((code) => effectivePermissions.has(code));
-      console.log("[useAccessControl] hasAnyPermission:", {
-        codes,
-        isAuthenticated,
-        isAdmin,
-        allowed,
-      });
       return allowed;
     },
     [isAuthenticated, isAdmin, effectivePermissions]
@@ -101,26 +89,6 @@ export function useAccessControl() {
     },
     [isAuthenticated, isAdmin, allowedRoutes]
   );
-
-  useEffect(() => {
-    console.log("[useAccessControl] Estado atual:", {
-      isAuthenticated,
-      authLoading,
-      loadingMenu,
-      isAdmin,
-      user,
-      effectivePermissions: Array.from(effectivePermissions),
-      allowedRoutes,
-    });
-  }, [
-    isAuthenticated,
-    authLoading,
-    loadingMenu,
-    isAdmin,
-    user,
-    effectivePermissions,
-    allowedRoutes,
-  ]);
 
   return {
     isAdmin,

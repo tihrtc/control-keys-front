@@ -76,12 +76,6 @@ class AuthServices {
    * Não expõe dados pessoais sensíveis como CPF ou matrícula no navegador.
    */
   async getMe(): Promise<SsoSessionUser | null> {
-    console.log(
-      "[authServices.getMe] chamando /auth/me | api:",
-      api,
-      "| baseURL:",
-      api?.defaults?.baseURL
-    );
 
     try {
       const response = await api.get<

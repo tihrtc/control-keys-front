@@ -30,13 +30,6 @@ const normalizeEnvironment = (value?: string): AppEnvironment => {
 
 export const APP_ENV = normalizeEnvironment(process.env.NEXT_PUBLIC_APP_ENV);
 
-console.log("[appEnvironment] carregado:", {
-  rawEnv: process.env.NEXT_PUBLIC_APP_ENV,
-  APP_ENV,
-  envUrls: ENV_URLS,
-  SSO_GATEWAY_URL,
-});
-
 export const getAppEnvironmentLabel = (): "LOCAL" | "DEV" | "PROD" => {
   if (APP_ENV === "local") return "LOCAL";
   if (APP_ENV === "production") return "PROD";
@@ -47,13 +40,7 @@ export const getApiBaseUrl = (): string => {
   const rawApi = ENV_URLS[APP_ENV].api;
   const base = rawApi.replace(/\/$/, "");
   const resolved = base ? `${base}/api/v1` : "/api/v1";
-
-  console.log("[getApiBaseUrl]:", {
-    APP_ENV,
-    rawApi,
-    resolved,
-  });
-
+  
   return resolved;
 };
 

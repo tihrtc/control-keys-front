@@ -15,9 +15,7 @@ import {
 
 function* handleCheckOrFetchMe(): Generator {
   try {
-    console.log("[authSaga] handleCheckOrFetchMe -> chamando authServices.getMe()");
     const user = (yield call([authServices, authServices.getMe])) as SsoSessionUser | null;
-    console.log("[authSaga] handleCheckOrFetchMe <- retorno getMe():", user);
     yield put(fetchMeSuccess(user));
   } catch (error: unknown) {
     const message =

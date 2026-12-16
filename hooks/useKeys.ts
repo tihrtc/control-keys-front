@@ -92,6 +92,14 @@ const EMPTY_FORM: KeyFormData = {
   notes: "",
 };
 
+const FREE_TEXT_FILTER_FIELDS: ReadonlyArray<keyof KeySearchFilters> = [
+  "search",
+  "identifier_code",
+  "key_number",
+  "room_name",
+  "department_public_id",
+];
+
 function sanitizeSingleValue(value?: string | string[] | null): string {
   if (!value) return "";
   const first = Array.isArray(value) ? value[0] : String(value).split(",")[0];
@@ -842,6 +850,15 @@ export function useKeys() {
         } else {
           dispatch(clearCommonFloors());
         }
+        return;
+      }
+
+      if (FREE_TEXT_FILTER_FIELDS.includes(field) && typeof value === "string") {
+        const first = value.split(",")[0] ?? "";
+        setFilters((prev) => ({
+          ...prev,
+          [field]: first,
+        }));
         return;
       }
 

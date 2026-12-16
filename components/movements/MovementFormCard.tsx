@@ -77,25 +77,6 @@ export function MovementFormCard({
   const canConfirmMovement = hasPermission(requiredPermission);
   const isSubmitDisabled = submitting || !canConfirmMovement;
 
-  useEffect(() => {
-    console.log("[MovementFormCard] Permissão do botão:", {
-      operationMode,
-      requiredPermission,
-      isAuthenticated,
-      isAdmin,
-      canConfirmMovement,
-      submitting,
-      isSubmitDisabled,
-    });
-  }, [
-    operationMode,
-    requiredPermission,
-    isAuthenticated,
-    isAdmin,
-    canConfirmMovement,
-    submitting,
-    isSubmitDisabled,
-  ]);
 
   const handleUserSearch = useCallback(
     (term: string) => {
@@ -160,13 +141,7 @@ export function MovementFormCard({
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log("[MovementFormCard] Submit disparado:", {
-      requiredPermission,
-      canConfirmMovement,
-      isSubmitDisabled,
-    });
     if (!canConfirmMovement) {
-      console.warn("[MovementFormCard] Bloqueado por falta de permissão:", requiredPermission);
       return;
     }
     onSubmit(e);
