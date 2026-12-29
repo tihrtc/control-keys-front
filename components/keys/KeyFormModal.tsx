@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { LuX } from "react-icons/lu";
-import { CustomSelect, Input } from "@/components";
+import { CustomCheckbox, CustomSelect, Input } from "@/components";
 import { KeyFormErrors, SelectedKeyItem } from "@/types/key";
 import { SelectOption } from "@/types/shared";
 
@@ -88,7 +88,6 @@ export function KeyFormModal({
   const currentDepartmentId = formData.department_public_id || "";
   const currentSubdepartmentId = formData.subdepartment_public_id || "";
 
-  // Garante que o valor atual em edição exista nas opções mesmo que a lista ainda esteja carregando
   const effectiveDepartmentOptions = useMemo<SelectOption[]>(() => {
     const list = Array.isArray(departmentOptions) ? [...departmentOptions] : [];
     if (
@@ -197,10 +196,11 @@ export function KeyFormModal({
         <div className="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
           <h3 className="text-sm font-bold text-primary">
             {isEditing
-              ? `Editar Chave${editingKey?.identifier_code
-                ? ` (${editingKey.identifier_code})`
-                : ""
-              }`
+              ? `Editar Chave${
+                  editingKey?.identifier_code
+                    ? ` (${editingKey.identifier_code})`
+                    : ""
+                }`
               : "Nova Chave"}
           </h3>
           <button
@@ -346,15 +346,11 @@ export function KeyFormModal({
             </div>
 
             <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-primary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={Boolean(formData.has_copy)}
-                  onChange={(e) => onFieldChange("has_copy", e.target.checked)}
-                  className="rounded border-borderSubtle text-brand focus:ring-brand"
-                />
-                <span>Possui cópia reserva</span>
-              </label>
+              <CustomCheckbox
+                label="Possui cópia reserva"
+                checked={Boolean(formData.has_copy)}
+                onChange={(checked) => onFieldChange("has_copy", checked)}
+              />
             </div>
           </div>
 

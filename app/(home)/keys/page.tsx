@@ -16,6 +16,7 @@ import {
   LuRotateCcw,
 } from "react-icons/lu";
 import {
+  CustomCheckbox,
   CustomDatePicker,
   CustomSelect,
   DialogModal,
@@ -64,7 +65,6 @@ export default function KeysPage() {
     keys,
     selectedKey,
     batchQrCodeItems,
-    page,
     itemsPerPage,
     totalItems,
     totalPages,
@@ -118,7 +118,6 @@ export default function KeysPage() {
 
   const dialog = useDialogModal();
 
-  // Mantém a ordem e os dados das chaves selecionadas através das páginas
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedKeysMap, setSelectedKeysMap] = useState<
     Record<string, KeyTableItem>
@@ -139,7 +138,6 @@ export default function KeysPage() {
     setIsMounted(true);
   }, []);
 
-  // Carrega setores/departamentos disponíveis para filtros e formulário
   useEffect(() => {
     dispatch(fetchCommonDepartmentsRequest());
   }, [dispatch]);
@@ -148,7 +146,6 @@ export default function KeysPage() {
     ? formData.department_id?.trim() || ""
     : filters.department_public_id?.trim() || "";
 
-  // Carrega subsetores vinculados ao setor ativo (no modal quando aberto, ou nos filtros)
   useEffect(() => {
     if (!activeDepartmentId) {
       dispatch(clearCommonSubdepartments());
@@ -162,7 +159,6 @@ export default function KeysPage() {
     );
   }, [dispatch, activeDepartmentId]);
 
-  // Atualiza no cache os dados de chaves já selecionadas caso sejam editadas na página atual
   useEffect(() => {
     if (selectedIds.length === 0 || keys.length === 0) return;
 
@@ -281,7 +277,6 @@ export default function KeysPage() {
     [filters.department_public_id, handleFilterChange]
   );
 
-  // Seleciona/desmarca todos os itens da página atual preservando seleções de outras páginas
   const handleSelectAll = useCallback(
     (checked: boolean) => {
       const currentPageIds = keys.map((item) => item.public_id);
@@ -340,7 +335,6 @@ export default function KeysPage() {
     setSelectedKeysMap({});
   }, []);
 
-  /** Mescla os itens selecionados (de qualquer página) com os dados e qr_code retornados pelo POST /keys/qrcodes/batch */
   const batchPrintableKeys = useMemo<SelectedKeyItem[]>(() => {
     if (selectedIds.length === 0) return [];
 
@@ -546,11 +540,11 @@ export default function KeysPage() {
       }
       handleFormFieldChange(
         field as
-        | "identifier_code"
-        | "key_number"
-        | "room_name"
-        | "has_copy"
-        | "notes",
+          | "identifier_code"
+          | "key_number"
+          | "room_name"
+          | "has_copy"
+          | "notes",
         value as never
       );
     },
@@ -742,10 +736,11 @@ export default function KeysPage() {
               <button
                 type="button"
                 onClick={() => setShowAdvancedFilters((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${showAdvancedFilters || activeAdvancedCount > 0
-                  ? "bg-badge-bg text-badge-text border-brand/30"
-                  : "bg-subtle text-secondary hover:text-primary border-borderSubtle"
-                  }`}
+                className={`inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  showAdvancedFilters || activeAdvancedCount > 0
+                    ? "bg-badge-bg text-badge-text border-brand/30"
+                    : "bg-subtle text-secondary hover:text-primary border-borderSubtle"
+                }`}
               >
                 <LuFilter className="w-3.5 h-3.5" />
                 <span>Filtros</span>
@@ -1005,15 +1000,13 @@ export default function KeysPage() {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-borderSubtle">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-primary cursor-pointer select-none px-3 py-2 rounded-xl bg-subtle border border-borderSubtle hover:border-brand/40 transition">
-                  <input
-                    type="checkbox"
+                <div className="px-3 py-2 rounded-xl bg-subtle border border-borderSubtle hover:border-brand/40 transition">
+                  <CustomCheckbox
+                    label="Imprimir com flag COPIA"
                     checked={printAsCopy}
-                    onChange={(e) => setPrintAsCopy(e.target.checked)}
-                    className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+                    onChange={setPrintAsCopy}
                   />
-                  Imprimir com flag <strong>COPIA</strong>
-                </label>
+                </div>
 
                 <button
                   type="button"
@@ -1047,15 +1040,13 @@ export default function KeysPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-primary cursor-pointer select-none px-3 py-2 rounded-xl bg-subtle border border-borderSubtle hover:border-brand/40 transition">
-                  <input
-                    type="checkbox"
+                <div className="px-3 py-2 rounded-xl bg-subtle border border-borderSubtle hover:border-brand/40 transition">
+                  <CustomCheckbox
+                    label="Marcar etiquetas como COPIA"
                     checked={printAsCopy}
-                    onChange={(e) => setPrintAsCopy(e.target.checked)}
-                    className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+                    onChange={setPrintAsCopy}
                   />
-                  Marcar etiquetas como <strong>COPIA</strong>
-                </label>
+                </div>
 
                 <button
                   type="button"
