@@ -13,7 +13,7 @@ export type KeyLabelItem = SelectedKeyItem & {
 export interface KeyLabelCardProps {
   keyItem: KeyLabelItem;
   faepaLogoSrc?: string;
-  /** Força a exibição da flag de COPIA na etiqueta */
+  /** Exibe a flag de COPIA na etiqueta apenas quando selecionado */
   isCopy?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -94,22 +94,6 @@ function InfoTexts({ keyItem, scale, showCopyFlag }: InfoTextsProps) {
         color: "#0f172a",
       }}
     >
-      {showCopyFlag && (
-        <span
-          className="key-label-copy font-sans font-black uppercase tracking-wider leading-none"
-          style={{
-            fontSize: `${copyFontPx}px`,
-            fontWeight: 900,
-            color: "#0f172a",
-            border: "1.5px solid #0f172a",
-            padding: `${Math.max(0.8, 1 * scale)}px ${Math.max(2.5, 3.5 * scale)}px`,
-            borderRadius: "2px",
-            marginBottom: `${Math.max(0.5, 0.8 * scale)}px`,
-          }}
-        >
-          COPIA
-        </span>
-      )}
       <div
         className="key-label-room font-sans font-black wrap-break-word w-full"
         style={{ fontSize: `${roomFontPx}px`, color: "#0f172a" }}
@@ -147,6 +131,22 @@ function InfoTexts({ keyItem, scale, showCopyFlag }: InfoTextsProps) {
         >
           {subdepartmentName}
         </div>
+      )}
+      {showCopyFlag && (
+        <span
+          className="key-label-copy font-sans font-black uppercase tracking-wider leading-none"
+          style={{
+            fontSize: `${copyFontPx}px`,
+            fontWeight: 900,
+            color: "#0f172a",
+            border: "1.5px solid #0f172a",
+            padding: `${Math.max(0.8, 1 * scale)}px ${Math.max(2.5, 3.5 * scale)}px`,
+            borderRadius: "2px",
+            marginBottom: `${Math.max(0.5, 0.8 * scale)}px`,
+          }}
+        >
+          COPIA
+        </span>
       )}
     </div>
   );
@@ -196,7 +196,7 @@ export function KeyLabelCard({
   }, [keyItem.qr_code]);
 
   const formattedNumber = formatKeyNumber(keyItem);
-  const showCopyFlag = Boolean(isCopy || keyItem.has_copy);
+  const showCopyFlag = Boolean(isCopy);
 
   const halfWidthPct = "49.6%";
   const dividerWidthPx = Math.max(1.4, Math.round(1.8 * scale));

@@ -8,6 +8,8 @@ export interface PrintableA4SheetsProps {
   keys: SelectedKeyItem[];
   faepaLogoSrc?: string;
   orientation?: "landscape" | "portrait";
+  /** Exibe a flag de COPIA nas etiquetas quando selecionado */
+  isCopy?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -25,6 +27,7 @@ export function PrintableA4Sheets({
   keys,
   faepaLogoSrc,
   orientation = "portrait",
+  isCopy = false,
   className = "",
   style,
 }: PrintableA4SheetsProps) {
@@ -48,6 +51,7 @@ export function PrintableA4Sheets({
                 key={item.public_id}
                 keyItem={item}
                 faepaLogoSrc={faepaLogoSrc}
+                isCopy={isCopy}
               />
             ))}
           </div>

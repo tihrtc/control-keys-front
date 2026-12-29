@@ -234,9 +234,9 @@ body {
   letter-spacing: 0.05em !important;
   line-height: 1 !important;
   color: #0f172a !important;
-  border: 0.35mm solid #0f172a !important;
-  border-radius: 0.5mm !important;
-  padding: 0.25mm 1mm !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
   margin-bottom: 0.25mm !important;
 }
 
