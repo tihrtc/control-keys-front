@@ -13,7 +13,7 @@ export type KeyLabelSingleItem = KeyItem & {
 export interface KeyLabelSingleViewProps {
   keyItem: KeyLabelSingleItem;
   faepaLogoSrc?: string;
-  /** Força a exibição da flag de COPIA na etiqueta */
+  /** Exibe a flag de COPIA na etiqueta apenas quando selecionado */
   isCopy?: boolean;
   className?: string;
 }
@@ -78,7 +78,7 @@ function LabelTextBlock({
     <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center leading-tight text-slate-950 gap-0.5">
       {showCopyFlag && (
         <span
-          className="font-sans font-black uppercase tracking-wider leading-none text-[10px] text-slate-950 border-[1.5px] border-slate-950 rounded-xs px-1.5 py-0.5 mb-0.5"
+          className="font-sans font-black uppercase tracking-wider leading-none text-[10px] text-slate-950 mb-0.5"
           style={{ fontWeight: 900 }}
         >
           COPIA
@@ -113,7 +113,7 @@ export function KeyLabelSingleView({
   className = "",
 }: KeyLabelSingleViewProps) {
   const formattedNumber = formatKeyNumber(keyItem);
-  const showCopyFlag = Boolean(isCopy || keyItem.has_copy);
+  const showCopyFlag = Boolean(isCopy);
   const qrImageSrc = useMemo(
     () => (keyItem.qr_code || "").trim(),
     [keyItem.qr_code]
