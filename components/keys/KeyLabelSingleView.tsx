@@ -13,6 +13,8 @@ export type KeyLabelSingleItem = KeyItem & {
 export interface KeyLabelSingleViewProps {
   keyItem: KeyLabelSingleItem;
   faepaLogoSrc?: string;
+  /** Força a exibição da flag de COPIA na etiqueta */
+  isCopy?: boolean;
   className?: string;
 }
 
@@ -54,7 +56,13 @@ function QrCodeBox({
   );
 }
 
-function LabelTextBlock({ keyItem }: { keyItem: KeyLabelSingleItem }) {
+function LabelTextBlock({
+  keyItem,
+  showCopyFlag,
+}: {
+  keyItem: KeyLabelSingleItem;
+  showCopyFlag: boolean;
+}) {
   const departmentName = (
     keyItem.department_name ||
     keyItem.sector_name ||
@@ -68,6 +76,14 @@ function LabelTextBlock({ keyItem }: { keyItem: KeyLabelSingleItem }) {
 
   return (
     <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center leading-tight text-slate-950 gap-0.5">
+      {showCopyFlag && (
+        <span
+          className="font-sans font-black uppercase tracking-wider leading-none text-[10px] text-slate-950 border-[1.5px] border-slate-950 rounded-xs px-1.5 py-0.5 mb-0.5"
+          style={{ fontWeight: 900 }}
+        >
+          COPIA
+        </span>
+      )}
       <div className="font-sans font-extrabold text-sm wrap-break-word w-full">
         {keyItem.room_name}
       </div>
@@ -93,9 +109,11 @@ function LabelTextBlock({ keyItem }: { keyItem: KeyLabelSingleItem }) {
 
 export function KeyLabelSingleView({
   keyItem,
+  isCopy = false,
   className = "",
 }: KeyLabelSingleViewProps) {
   const formattedNumber = formatKeyNumber(keyItem);
+  const showCopyFlag = Boolean(isCopy || keyItem.has_copy);
   const qrImageSrc = useMemo(
     () => (keyItem.qr_code || "").trim(),
     [keyItem.qr_code]
@@ -120,7 +138,7 @@ export function KeyLabelSingleView({
           </span>
         </div>
 
-        <LabelTextBlock keyItem={keyItem} />
+        <LabelTextBlock keyItem={keyItem} showCopyFlag={showCopyFlag} />
 
         <QrCodeBox
           src={qrImageSrc}
@@ -138,7 +156,7 @@ export function KeyLabelSingleView({
           altText={`QR Code ${keyItem.identifier_code}`}
         />
 
-        <LabelTextBlock keyItem={keyItem} />
+        <LabelTextBlock keyItem={keyItem} showCopyFlag={showCopyFlag} />
 
         <div className="w-5 shrink-0 flex items-center justify-center">
           <span

@@ -14,8 +14,13 @@ import {
 } from "../slices/authSlice";
 
 function* handleCheckOrFetchMe(): Generator {
+  console.log("[authSaga] handleCheckOrFetchMe disparado!");
   try {
-    const user = (yield call([authServices, authServices.getMe])) as SsoSessionUser | null;
+    const user = (yield call([
+      authServices,
+      authServices.getMe,
+    ])) as SsoSessionUser | null;
+    console.log("[authSaga] retorno de authServices.getMe():", user);
     yield put(fetchMeSuccess(user));
   } catch (error: unknown) {
     const message =
@@ -60,6 +65,7 @@ function* handleLogout(): Generator {
 }
 
 export function* authSaga(): Generator {
+  console.log("[authSaga] saga registrada na store!");
   yield takeLatest(checkAuthRequest.type, handleCheckOrFetchMe);
   yield takeLatest(fetchMeRequest.type, handleCheckOrFetchMe);
   yield takeLatest(ssoLoginRequest.type, handleSsoLogin);

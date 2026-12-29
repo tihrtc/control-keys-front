@@ -40,7 +40,9 @@ export const getApiBaseUrl = (): string => {
   const rawApi = ENV_URLS[APP_ENV].api;
   const base = rawApi.replace(/\/$/, "");
   const resolved = base ? `${base}/api/v1` : "/api/v1";
-  
+
+  console.log("[DEBUG API]", { APP_ENV, rawApi, resolved });
+
   return resolved;
 };
 

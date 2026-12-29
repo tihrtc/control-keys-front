@@ -226,6 +226,20 @@ body {
   color: #0f172a !important;
 }
 
+.a4-print-root.a4-preview-mode .key-label-copy,
+[data-print-portal="true"] .key-label-copy {
+  font-size: 5.5pt !important;
+  font-weight: 900 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  line-height: 1 !important;
+  color: #0f172a !important;
+  border: 0.35mm solid #0f172a !important;
+  border-radius: 0.5mm !important;
+  padding: 0.25mm 1mm !important;
+  margin-bottom: 0.25mm !important;
+}
+
 .a4-print-root.a4-preview-mode .key-label-room,
 [data-print-portal="true"] .key-label-room {
   width: 100% !important;
@@ -244,6 +258,24 @@ body {
   font-weight: 700 !important;
   text-align: center !important;
   color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-department,
+[data-print-portal="true"] .key-label-department {
+  width: 100% !important;
+  font-size: 5.2pt !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  color: #0f172a !important;
+}
+
+.a4-print-root.a4-preview-mode .key-label-subdepartment,
+[data-print-portal="true"] .key-label-subdepartment {
+  width: 100% !important;
+  font-size: 5pt !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  color: #334155 !important;
 }
 
 .a4-print-root.a4-preview-mode .key-label-qr,

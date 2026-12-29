@@ -13,6 +13,8 @@ export type KeyLabelItem = SelectedKeyItem & {
 export interface KeyLabelCardProps {
   keyItem: KeyLabelItem;
   faepaLogoSrc?: string;
+  /** Força a exibição da flag de COPIA na etiqueta */
+  isCopy?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -56,14 +58,16 @@ function QrCodeImage({
 interface InfoTextsProps {
   keyItem: KeyLabelItem;
   scale: number;
+  showCopyFlag: boolean;
 }
 
-function InfoTexts({ keyItem, scale }: InfoTextsProps) {
+function InfoTexts({ keyItem, scale, showCopyFlag }: InfoTextsProps) {
   const roomFontPx = Math.max(7.2, 8.8 * scale);
   const blockFontPx = Math.max(5.8, 6.8 * scale);
   const floorFontPx = Math.max(5.6, 6.6 * scale);
   const deptFontPx = Math.max(5.5, 6.4 * scale);
   const subdeptFontPx = Math.max(5.3, 6.2 * scale);
+  const copyFontPx = Math.max(5.2, 6.0 * scale);
   const gapPx = Math.max(0.6, 1.0 * scale);
 
   const roomName = (keyItem.room_name || keyItem.identifier_code || "").trim();
@@ -90,6 +94,22 @@ function InfoTexts({ keyItem, scale }: InfoTextsProps) {
         color: "#0f172a",
       }}
     >
+      {showCopyFlag && (
+        <span
+          className="key-label-copy font-sans font-black uppercase tracking-wider leading-none"
+          style={{
+            fontSize: `${copyFontPx}px`,
+            fontWeight: 900,
+            color: "#0f172a",
+            border: "1.5px solid #0f172a",
+            padding: `${Math.max(0.8, 1 * scale)}px ${Math.max(2.5, 3.5 * scale)}px`,
+            borderRadius: "2px",
+            marginBottom: `${Math.max(0.5, 0.8 * scale)}px`,
+          }}
+        >
+          COPIA
+        </span>
+      )}
       <div
         className="key-label-room font-sans font-black wrap-break-word w-full"
         style={{ fontSize: `${roomFontPx}px`, color: "#0f172a" }}
@@ -134,6 +154,7 @@ function InfoTexts({ keyItem, scale }: InfoTextsProps) {
 
 export function KeyLabelCard({
   keyItem,
+  isCopy = false,
   className = "",
   style,
 }: KeyLabelCardProps) {
@@ -175,6 +196,7 @@ export function KeyLabelCard({
   }, [keyItem.qr_code]);
 
   const formattedNumber = formatKeyNumber(keyItem);
+  const showCopyFlag = Boolean(isCopy || keyItem.has_copy);
 
   const halfWidthPct = "49.6%";
   const dividerWidthPx = Math.max(1.4, Math.round(1.8 * scale));
@@ -231,7 +253,7 @@ export function KeyLabelCard({
           </span>
         </div>
 
-        <InfoTexts keyItem={keyItem} scale={scale} />
+        <InfoTexts keyItem={keyItem} scale={scale} showCopyFlag={showCopyFlag} />
 
         <div
           className="key-label-qr shrink-0 flex items-center justify-center"
@@ -286,7 +308,7 @@ export function KeyLabelCard({
           />
         </div>
 
-        <InfoTexts keyItem={keyItem} scale={scale} />
+        <InfoTexts keyItem={keyItem} scale={scale} showCopyFlag={showCopyFlag} />
 
         <div
           className="key-label-number-slot flex items-center justify-center shrink-0 h-full"

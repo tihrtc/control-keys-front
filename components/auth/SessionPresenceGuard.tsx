@@ -12,22 +12,28 @@ export function SessionPresenceGuard() {
   const { isAuthenticated, loading } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
+    console.log("[SessionPresenceGuard]", { loading, isAuthenticated });
+
     if (loading || !isAuthenticated) return;
 
     let active = true;
 
     const ping = async () => {
       try {
+        console.log("[SessionPresenceGuard] Disparando getMe()...");
         const sessionUser = await authServices.getMe();
         if (!active) return;
 
         if (!sessionUser) {
           dispatch(logoutRequest());
         }
-      } catch {
-        // Falha transitória de rede/gateway: não derruba a sessão local automaticamente
+      } catch (err) {
+        console.warn("[SessionPresenceGuard] Falha transitória no getMe():", err);
       }
     };
+
+    // Dispara imediatamente ao montar/autenticar
+    void ping();
 
     const intervalId = window.setInterval(() => {
       void ping();
