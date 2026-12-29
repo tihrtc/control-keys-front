@@ -155,9 +155,6 @@ export function KeyLabelSingleView({
           src={qrImageSrc}
           altText={`QR Code ${keyItem.identifier_code}`}
         />
-
-        <LabelTextBlock keyItem={keyItem} showCopyFlag={showCopyFlag} />
-
         <div className="w-5 shrink-0 flex items-center justify-center">
           <span
             className="font-sans font-black text-xs leading-none tracking-tight whitespace-nowrap text-slate-950"
@@ -169,6 +166,7 @@ export function KeyLabelSingleView({
             {formattedNumber}
           </span>
         </div>
+        <LabelTextBlock keyItem={keyItem} showCopyFlag={showCopyFlag} />
       </div>
     </div>
   );
